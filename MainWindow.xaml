@@ -1,0 +1,541 @@
+<Window x:Class="VortexDownloader.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Vortex Downloader — TikTok, YouTube &amp; Instagram"
+        Width="1060" Height="760"
+        MinWidth="860" MinHeight="620"
+        Background="#0B0F17"
+        Icon="app.ico"
+        WindowStartupLocation="CenterScreen"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- TOP HEADER BAR -->
+        <Border Grid.Row="0" Background="#111827" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="22,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Brand -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource PrimaryGradient}" Margin="0,0,12,0">
+                        <Path Data="M 19,9 L 19,23 M 13,17 L 19,23 L 25,17 M 11,27 L 27,27"
+                              Stroke="White" StrokeThickness="2.5"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Vortex Downloader" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC" />
+                            <Border Background="#1B2138" BorderBrush="#4F46E5" BorderThickness="1" CornerRadius="5" Padding="7,2" Margin="9,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="by Grey" FontSize="10.5" FontWeight="SemiBold" Foreground="#C7D2FE" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="TikTok • YouTube • Instagram" FontSize="11.5" Foreground="#94A3B8" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Nav Tabs -->
+                <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Background="#0B0F17" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="9" Padding="3">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="NavDownloader" Content="Downloader" Style="{StaticResource NavTabRadio}" IsChecked="True" Checked="NavTab_Changed" />
+                        <RadioButton x:Name="NavHistory" Content="History" Style="{StaticResource NavTabRadio}" Checked="NavTab_Changed" />
+                        <RadioButton x:Name="NavSettings" Content="Settings &amp; Engines" Style="{StaticResource NavTabRadio}" Checked="NavTab_Changed" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Engine Status + Quick Actions -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#161F2E" BorderBrush="#243044" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse x:Name="DotYtDlp" Width="8" Height="8" Fill="#64748B" Margin="0,0,5,0" />
+                            <TextBlock Text="yt-dlp" FontSize="11.5" Foreground="#CBD5E1" Margin="0,0,10,0" />
+                            <Ellipse x:Name="DotFfmpeg" Width="8" Height="8" Fill="#64748B" Margin="0,0,5,0" />
+                            <TextBlock Text="FFmpeg" FontSize="11.5" Foreground="#CBD5E1" Margin="0,0,10,0" />
+                            <Ellipse x:Name="DotDeno" Width="8" Height="8" Fill="#64748B" Margin="0,0,5,0" />
+                            <TextBlock Text="Deno" FontSize="11.5" Foreground="#CBD5E1" />
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="BtnHeaderInstallEngines" Content="Install Engines" Style="{StaticResource SecondaryButton}" Padding="12,7" Margin="0,0,8,0" Click="BtnInstallEngines_Click" />
+                    <Button Content="Open Folder" Style="{StaticResource SecondaryButton}" Padding="12,7" Click="BtnOpenDownloadsFolder_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- MAIN WORKSPACE -->
+        <Grid Grid.Row="1">
+
+            <!-- TAB 1: DOWNLOADER -->
+            <Grid x:Name="PanelDownloader" Margin="22,18,22,14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- URL Input Card -->
+                <Border Grid.Row="0" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="18,16">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Paste Link(s)" FontSize="14.5" FontWeight="SemiBold" Foreground="#F8FAFC" VerticalAlignment="Center" Margin="0,0,12,0" />
+
+                                <!-- Platform Badges -->
+                                <Border x:Name="BadgeYouTube" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,6,0" Opacity="0.55">
+                                    <TextBlock Text="YouTube" FontSize="11" FontWeight="SemiBold" Foreground="#F87171" />
+                                </Border>
+                                <Border x:Name="BadgeTikTok" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,6,0" Opacity="0.55">
+                                    <TextBlock Text="TikTok" FontSize="11" FontWeight="SemiBold" Foreground="#22D3EE" />
+                                </Border>
+                                <Border x:Name="BadgeInstagram" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="6" Padding="8,3" Opacity="0.55">
+                                    <TextBlock Text="Instagram" FontSize="11" FontWeight="SemiBold" Foreground="#F472B6" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <CheckBox x:Name="ChkClipboardWatch" Content="Auto-Catch Clipboard" Style="{StaticResource PillCheckBox}" Margin="0,0,8,0" Checked="ChkClipboardWatch_Changed" Unchecked="ChkClipboardWatch_Changed" />
+                                <Button Content="Paste" Style="{StaticResource SmallActionButton}" Margin="0,0,6,0" Click="BtnPaste_Click" />
+                                <Button Content="Clear" Style="{StaticResource SmallActionButton}" Click="BtnClearUrl_Click" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Input TextBox with Placeholder -->
+                        <Border Background="{StaticResource BgInput}" BorderBrush="#293548" BorderThickness="1" CornerRadius="9" Padding="10,8" Margin="0,0,0,12">
+                            <Grid>
+                                <TextBlock x:Name="TxtUrlPlaceholder"
+                                           Text="Paste one or more YouTube, TikTok, or Instagram URLs here (one per line)..."
+                                           Foreground="#475569" FontSize="13.5"
+                                           IsHitTestVisible="False"
+                                           Margin="4,2,0,0" />
+                                <TextBox x:Name="TxtUrls"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         Foreground="#F8FAFC"
+                                         CaretBrush="#6366F1"
+                                         FontSize="13.5"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         MinHeight="46"
+                                         MaxHeight="104"
+                                         VerticalScrollBarVisibility="Auto"
+                                         TextChanged="TxtUrls_TextChanged" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Format, Options, Actions Row -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <ComboBox x:Name="CmbPreset" Grid.Column="0" Style="{StaticResource DarkComboBox}" DisplayMemberPath="Label" SelectionChanged="CmbPreset_Changed" />
+
+                            <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,12,0">
+                                <CheckBox x:Name="ChkEmbedThumb" Content="Thumbnail" Style="{StaticResource PillCheckBox}" Margin="0,0,6,0" Checked="QuickOption_Changed" Unchecked="QuickOption_Changed" />
+                                <CheckBox x:Name="ChkEmbedMeta" Content="Metadata" Style="{StaticResource PillCheckBox}" Margin="0,0,6,0" Checked="QuickOption_Changed" Unchecked="QuickOption_Changed" />
+                                <CheckBox x:Name="ChkSubtitles" Content="Subtitles" Style="{StaticResource PillCheckBox}" Margin="0,0,6,0" Checked="QuickOption_Changed" Unchecked="QuickOption_Changed" />
+                                <CheckBox x:Name="ChkPlaylist" Content="Full Playlist" Style="{StaticResource PillCheckBox}" Checked="QuickOption_Changed" Unchecked="QuickOption_Changed" />
+                            </WrapPanel>
+
+                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                <Button x:Name="BtnPreview" Content="Preview Info" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="BtnPreview_Click" />
+                                <Button x:Name="BtnDownload" Content="Download Now" Style="{StaticResource PrimaryButton}" Click="BtnDownload_Click" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Engine Installer / Setup Banner -->
+                <Border x:Name="BannerEngines" Grid.Row="1" Visibility="Collapsed"
+                        Background="#172033" BorderBrush="#4F46E5" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,12,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock x:Name="TxtEngineBannerTitle" Text="Download engines required (yt-dlp + FFmpeg + Deno)" FontSize="13.5" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                            <TextBlock x:Name="TxtEngineBannerDesc" Text="Click 'Setup Engines' to automatically download the official tools needed for YouTube, TikTok &amp; Instagram." FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0" />
+                            <ProgressBar x:Name="PrgEngineInstall" Style="{StaticResource DarkProgressBar}" Visibility="Collapsed" Margin="0,8,0,0" Minimum="0" Maximum="100" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnBannerInstall" Content="Setup Engines" Style="{StaticResource PrimaryButton}" Padding="14,8" Click="BtnInstallEngines_Click" />
+                            <Button x:Name="BtnBannerCancel" Content="Cancel" Style="{StaticResource SecondaryButton}" Visibility="Collapsed" Margin="8,0,0,0" Click="BtnCancelEngineInstall_Click" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Preview Info Card -->
+                <Border x:Name="CardPreview" Grid.Row="2" Visibility="Collapsed"
+                        Background="{StaticResource BgCard}" BorderBrush="#334155" BorderThickness="1" CornerRadius="12" Padding="14" Margin="0,12,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Width="160" Height="90" CornerRadius="8" Background="#0B0F17" ClipToBounds="True">
+                            <Image x:Name="ImgPreviewThumb" Stretch="UniformToFill" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Margin="14,0,14,0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                <Border x:Name="PreviewPlatformBadge" Background="#6366F1" CornerRadius="5" Padding="7,2" Margin="0,0,8,0">
+                                    <TextBlock x:Name="TxtPreviewPlatform" Text="YT" FontSize="10.5" FontWeight="Bold" Foreground="White" />
+                                </Border>
+                                <TextBlock x:Name="TxtPreviewDuration" Text="03:42" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <TextBlock x:Name="TxtPreviewQuality" Text="Up to 1080p" FontSize="12" Foreground="#38BDF8" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock x:Name="TxtPreviewTitle" Text="Video Title" FontSize="14.5" FontWeight="SemiBold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="TxtPreviewUploader" Text="Creator Name" FontSize="12.5" Foreground="#94A3B8" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Add to Queue" Style="{StaticResource PrimaryButton}" Padding="14,8" Margin="0,0,8,0" Click="BtnQueuePreview_Click" />
+                            <Button Content="Dismiss" Style="{StaticResource SecondaryButton}" Padding="10,8" Click="BtnClosePreview_Click" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Queue Section -->
+                <Grid Grid.Row="3" Margin="0,14,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Download Queue" FontSize="14.5" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                            <TextBlock x:Name="TxtQueueSummary" Text="  •  0 items" FontSize="12.5" Foreground="#64748B" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Content="Clear Completed" Style="{StaticResource SmallActionButton}" Margin="0,0,6,0" Click="BtnClearCompleted_Click" />
+                            <Button Content="Cancel All" Style="{StaticResource SmallActionButton}" Click="BtnCancelAll_Click" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Empty Queue Placeholder -->
+                    <Border Grid.Row="1"
+                            Visibility="{Binding QueueItems.Count, Converter={StaticResource ZeroCountToVisibilityConverter}}"
+                            Background="#0F1520" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="Ready to Download" FontSize="17" FontWeight="SemiBold" Foreground="#CBD5E1" HorizontalAlignment="Center" />
+                            <TextBlock Text="Paste any YouTube video/short, TikTok clip (no watermark), or Instagram Reel/Post link above."
+                                       FontSize="12.5" Foreground="#64748B" Margin="0,6,0,0" HorizontalAlignment="Center" />
+                            <TextBlock x:Name="TxtSavePathHint" Text="Saving to: Downloads\VortexDownloader"
+                                       FontSize="11.5" Foreground="#475569" Margin="0,8,0,0" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Queue List -->
+                    <ScrollViewer Grid.Row="1"
+                                  Visibility="{Binding QueueItems.Count, Converter={StaticResource ZeroCountToVisibilityConverter}, ConverterParameter=Invert}"
+                                  VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding QueueItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="96" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Thumbnail + Platform Badge -->
+                                            <Border Grid.Column="0" Width="96" Height="56" CornerRadius="7" Background="#0B0F17" ClipToBounds="True">
+                                                <Grid>
+                                                    <Border Background="{Binding PlatformColorHex, Converter={StaticResource HexToBrushConverter}}" Opacity="0.16" />
+                                                    <TextBlock Text="{Binding PlatformBadge}" FontSize="15" FontWeight="Bold"
+                                                               Foreground="{Binding PlatformColorHex, Converter={StaticResource HexToBrushConverter}}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    <Image Source="{Binding ThumbnailUrl}" Stretch="UniformToFill" />
+                                                    <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4" CornerRadius="4" Padding="5,1"
+                                                            Background="{Binding PlatformColorHex, Converter={StaticResource HexToBrushConverter}}">
+                                                        <TextBlock Text="{Binding PlatformBadge}" FontSize="9.5" FontWeight="Bold" Foreground="White" />
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+
+                                            <!-- Title, Progress, Stats -->
+                                            <StackPanel Grid.Column="1" Margin="14,0,14,0" VerticalAlignment="Center">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
+                                                    <Border Grid.Column="1" CornerRadius="5" Padding="8,2" Margin="10,0,0,0"
+                                                            Background="#1E293B">
+                                                        <TextBlock Text="{Binding StatusLabel}" FontSize="11" FontWeight="SemiBold"
+                                                                   Foreground="{Binding StatusColorHex, Converter={StaticResource HexToBrushConverter}}" />
+                                                    </Border>
+                                                </Grid>
+
+                                                <TextBlock Text="{Binding MetaSummary}" FontSize="11.5" Foreground="#94A3B8" Margin="0,2,0,6" TextTrimming="CharacterEllipsis" />
+
+                                                <ProgressBar Style="{StaticResource DarkProgressBar}"
+                                                             Value="{Binding Progress, Mode=OneWay}"
+                                                             IsIndeterminate="{Binding IsIndeterminate}"
+                                                             Foreground="{Binding StatusColorHex, Converter={StaticResource HexToBrushConverter}}" />
+
+                                                <Grid Margin="0,5,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding TransferSummary}" FontSize="11.5" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding ProgressText}" FontSize="11.5" FontWeight="SemiBold" Foreground="#CBD5E1" Margin="10,0,0,0" />
+                                                </Grid>
+                                            </StackPanel>
+
+                                            <!-- Item Actions -->
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="Open" Style="{StaticResource SmallActionButton}" Margin="0,0,5,0"
+                                                        Visibility="{Binding CanOpenFile, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                        Click="BtnItemOpen_Click" Tag="{Binding}" />
+                                                <Button Content="Folder" Style="{StaticResource SmallActionButton}" Margin="0,0,5,0"
+                                                        Click="BtnItemFolder_Click" Tag="{Binding}" />
+                                                <Button Content="Retry" Style="{StaticResource SmallActionButton}" Margin="0,0,5,0"
+                                                        Visibility="{Binding CanRetry, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                        Click="BtnItemRetry_Click" Tag="{Binding}" />
+                                                <Button Content="Cancel" Style="{StaticResource SmallActionButton}" Margin="0,0,5,0"
+                                                        Visibility="{Binding CanCancel, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                        Click="BtnItemCancel_Click" Tag="{Binding}" />
+                                                <Button Content="Log" Style="{StaticResource SmallActionButton}" Margin="0,0,5,0"
+                                                        Click="BtnItemLog_Click" Tag="{Binding}" />
+                                                <Button Content="✕" Style="{StaticResource SmallActionButton}" Padding="7,4"
+                                                        Click="BtnItemRemove_Click" Tag="{Binding}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+
+            <!-- TAB 2: HISTORY -->
+            <Grid x:Name="PanelHistory" Visibility="Collapsed" Margin="22,18,22,14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Download History" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC" />
+                        <TextBlock Text="Recent completed downloads saved across sessions." FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="Clear History" Style="{StaticResource SecondaryButton}" Padding="12,7" Click="BtnClearHistory_Click" />
+                    </StackPanel>
+                </Grid>
+
+                <Border Grid.Row="1"
+                        Visibility="{Binding HistoryItems.Count, Converter={StaticResource ZeroCountToVisibilityConverter}}"
+                        Background="#0F1520" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="12">
+                    <TextBlock Text="No completed downloads recorded yet." FontSize="14" Foreground="#64748B" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+
+                <ScrollViewer Grid.Row="1"
+                              Visibility="{Binding HistoryItems.Count, Converter={StaticResource ZeroCountToVisibilityConverter}, ConverterParameter=Invert}"
+                              VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding HistoryItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                            <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding OutputFilePath}" FontSize="11.5" Foreground="#94A3B8" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock FontSize="11" Foreground="#64748B" Margin="0,2,0,0">
+                                                <Run Text="{Binding Platform}" />
+                                                <Run Text="  •  " />
+                                                <Run Text="{Binding SizeText}" />
+                                                <Run Text="  •  " />
+                                                <Run Text="{Binding CompletedAt, StringFormat={}{0:g}}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="Open File" Style="{StaticResource SmallActionButton}" Margin="0,0,6,0" Click="BtnHistoryOpen_Click" Tag="{Binding}" />
+                                            <Button Content="Folder" Style="{StaticResource SmallActionButton}" Margin="0,0,6,0" Click="BtnHistoryFolder_Click" Tag="{Binding}" />
+                                            <Button Content="Re-Queue" Style="{StaticResource SmallActionButton}" Click="BtnHistoryRequeue_Click" Tag="{Binding}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- TAB 3: SETTINGS & ENGINES -->
+            <ScrollViewer x:Name="PanelSettings" Visibility="Collapsed" Margin="22,18,22,14" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- Output Folder Card -->
+                    <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Storage &amp; Organization" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,0,0,10" />
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtSettingsOutputDir" Grid.Column="0" IsReadOnly="True"
+                                         Background="{StaticResource BgInput}" BorderBrush="#293548" BorderThickness="1"
+                                         Foreground="#E2E8F0" Padding="10,8" FontSize="13" />
+                                <Button Grid.Column="1" Content="Browse Folder..." Style="{StaticResource SecondaryButton}" Margin="10,0,0,0" Click="BtnBrowseOutputDir_Click" />
+                            </Grid>
+                            <WrapPanel Orientation="Horizontal">
+                                <CheckBox x:Name="ChkOrganizeByPlatform" Content="Create YouTube / TikTok / Instagram subfolders" Style="{StaticResource PillCheckBox}" Margin="0,0,8,6" Checked="SettingsControl_Changed" Unchecked="SettingsControl_Changed" />
+                                <CheckBox x:Name="ChkSkipExisting" Content="Skip already downloaded files" Style="{StaticResource PillCheckBox}" Margin="0,0,8,6" Checked="SettingsControl_Changed" Unchecked="SettingsControl_Changed" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Performance & Cookies Card -->
+                    <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Downloads &amp; Account Cookies (Instagram / Private / Age-Restricted)" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,0,0,12" />
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="220" />
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="280" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Concurrent Downloads" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,5" />
+                                    <ComboBox x:Name="CmbConcurrency" Style="{StaticResource DarkComboBox}" SelectionChanged="SettingsControl_Changed">
+                                        <ComboBoxItem Content="1 at a time" Tag="1" />
+                                        <ComboBoxItem Content="2 parallel (Recommended)" Tag="2" />
+                                        <ComboBoxItem Content="3 parallel" Tag="3" />
+                                        <ComboBoxItem Content="4 parallel" Tag="4" />
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Browser Cookies Source" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,5" />
+                                    <ComboBox x:Name="CmbCookieMode" Style="{StaticResource DarkComboBox}" SelectionChanged="CmbCookieMode_Changed">
+                                        <ComboBoxItem Content="None (Public links only)" Tag="None" />
+                                        <ComboBoxItem Content="Microsoft Edge" Tag="Edge" />
+                                        <ComboBoxItem Content="Google Chrome" Tag="Chrome" />
+                                        <ComboBoxItem Content="Brave Browser" Tag="Brave" />
+                                        <ComboBoxItem Content="Mozilla Firefox" Tag="Firefox" />
+                                        <ComboBoxItem Content="Custom cookies.txt file" Tag="CookiesFile" />
+                                    </ComboBox>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid x:Name="RowCookiesFile" Visibility="Collapsed" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtCookiesFile" Grid.Column="0" IsReadOnly="True"
+                                         Background="{StaticResource BgInput}" BorderBrush="#293548" BorderThickness="1"
+                                         Foreground="#E2E8F0" Padding="10,8" FontSize="13" />
+                                <Button Grid.Column="1" Content="Select cookies.txt..." Style="{StaticResource SecondaryButton}" Margin="10,0,0,0" Click="BtnBrowseCookiesFile_Click" />
+                            </Grid>
+
+                            <TextBlock Text="Tip: Instagram Stories/rate-limited Reels or age-restricted YouTube videos may require browser cookies. On Windows Chrome/Edge/Brave, Firefox or an exported cookies.txt works most reliably if Chromium locks its cookie DB."
+                                       FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Engines & Windows Shortcut Card -->
+                    <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,14">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Download Engines &amp; Diagnostics" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC" />
+                                    <TextBlock Text="Vortex Downloader uses official yt-dlp, FFmpeg, and Deno binaries stored cleanly in its tools folder." FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="Update All Engines" Style="{StaticResource PrimaryButton}" Padding="14,8" Margin="0,0,8,0" Click="BtnUpdateAllEngines_Click" />
+                                    <Button Content="Create Desktop Shortcut" Style="{StaticResource SecondaryButton}" Padding="12,8" Click="BtnCreateDesktopShortcut_Click" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Background="{StaticResource BgInput}" BorderBrush="#243044" BorderThickness="1" CornerRadius="8" Padding="12">
+                                <TextBlock x:Name="TxtEngineDiagnostics" FontFamily="Consolas" FontSize="12" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Credits & About Card -->
+                    <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="12" Padding="18">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="About Vortex Downloader" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC" />
+                                <TextBlock Text="All-in-One TikTok, YouTube &amp; Instagram Downloader for Windows  •  Created by Grey" FontSize="12.5" Foreground="#94A3B8" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="#1B2138" BorderBrush="#4F46E5" BorderThickness="1" CornerRadius="8" Padding="12,6" VerticalAlignment="Center">
+                                <TextBlock Text="Credit: Grey" FontSize="12" FontWeight="SemiBold" Foreground="#C7D2FE" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- BOTTOM STATUS BAR -->
+        <Border Grid.Row="2" Background="#0F1520" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="22,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="TxtFooterStatus" Grid.Column="0" Text="Ready" FontSize="12" Foreground="#94A3B8" />
+                <TextBlock Grid.Column="1" Text="Vortex Downloader  •  Created by Grey  •  YouTube • TikTok (No Watermark) • Instagram" FontSize="11.5" Foreground="#64748B" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

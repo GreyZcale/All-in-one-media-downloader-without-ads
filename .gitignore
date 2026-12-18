@@ -1,0 +1,20 @@
+# Build artifacts
+bin/
+obj/
+*.pdb
+*.user
+*.suo
+*.cache
+
+# Downloaded runtime binaries (fetched via 'Install Engines' or Install-Engines.ps1)
+tools/*.exe
+tools/*.zip
+tools/*.part
+tools/*.tmp
+
+# Archives & local IDE workspaces
+*.rar
+*.zip
+.vs/
+.vscode/
+*.code-workspace
